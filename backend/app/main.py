@@ -13,7 +13,6 @@ from app.services.seed_service import seed_demo_workspace
 settings = get_settings()
 logger = configure_logging(settings.log_level)
 
-
 def _ensure_product_columns() -> None:
     """Safely add newly introduced Product columns on existing SQLite/Postgres tables."""
     inspector = inspect(engine)
