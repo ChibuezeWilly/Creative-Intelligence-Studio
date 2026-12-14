@@ -96,7 +96,7 @@ npm run build
 ## Deployment Requirements
 
 - **Frontend**: Deploy `frontend/` to **Vercel** with `NEXT_PUBLIC_API_URL` pointing to the deployed FastAPI origin.
-- **Backend**: Deploy `backend/` to **Railway** or **Render** using `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Run `alembic upgrade head` as a release command.
+- **Backend**: On Render, create a Docker Web Service with the root directory set to `backend/`. Render will build `backend/Dockerfile`; the container binds Uvicorn to Render's `PORT`. Set `DATABASE_URL` and other required settings in the service environment. Run `alembic upgrade head` as a pre-deploy command after confirming the database connection.
 - **Database**: Managed **PostgreSQL 16+** with `pgvector` extension enabled (`DATABASE_URL=postgresql+psycopg://...`).
 - **Worker (Phase 2+)**: Managed **Redis** (`REDIS_URL`) running `arq app.workers.arq_worker.WorkerSettings`.
 - **Observability (Optional)**: Set `LANGFUSE_ENABLED=true`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY`.
