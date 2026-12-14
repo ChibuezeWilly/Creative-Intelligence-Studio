@@ -59,3 +59,20 @@ class ResearchInsightOut(BaseModel):
     tags: list[str]
     created_at: datetime
     updated_at: datetime
+
+
+class ResearchRunRequest(BaseModel):
+    workspace_id: uuid.UUID
+    product_id: uuid.UUID
+    query: str | None = Field(default=None, max_length=400)
+    providers: list[str] = Field(default_factory=lambda: ["exa", "tavily", "google"])
+    max_results_per_provider: int = Field(default=3, ge=1, le=10)
+
+
+class ResearchRunResponse(BaseModel):
+    query: str
+    sources_created: int
+    insights_created: int
+    provider_status: dict[str, str]
+    sources: list[ResearchSourceOut]
+    insights: list[ResearchInsightOut]

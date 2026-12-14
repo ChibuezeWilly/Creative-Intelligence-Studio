@@ -7,6 +7,8 @@ from app.core.database import get_db
 from app.schemas.research import (
     ResearchDocumentOut,
     ResearchInsightOut,
+    ResearchRunRequest,
+    ResearchRunResponse,
     ResearchSourceCreate,
     ResearchSourceOut,
 )
@@ -44,3 +46,13 @@ def list_insights(
     db: Session = Depends(get_db),
 ):
     return research_service.list_insights(db, workspace_id=workspace_id, product_id=product_id)
+
+
+@router.post("/run", response_model=ResearchRunResponse, status_code=status.HTTP_201_CREATED)
+def run_research(payload: ResearchRunRequest, db: Session = Depends(get_db)):
+    return research_service.run_research(db, payload)
+
+
+@router.post("/sources/{source_id}/extract", response_model=list[ResearchInsightOut])
+def extract_source_insights(source_id: uuid.UUID, db: Session = Depends(get_db)):
+    return research_service.extract_insights_for_source(db, source_id)

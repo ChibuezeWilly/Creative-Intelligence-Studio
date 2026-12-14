@@ -36,3 +36,11 @@ class CreativeOpportunityOut(BaseModel):
     status: str
     created_at: datetime
     updated_at: datetime
+
+
+class CreativeOpportunityGenerateRequest(BaseModel):
+    workspace_id: uuid.UUID
+    product_id: uuid.UUID
+    count: int = Field(default=5, ge=1, le=10)
+    formats: list[str] = Field(default_factory=list)
+    feedback_notes: str | None = None

@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import JSON, Boolean, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, Index, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -16,9 +16,15 @@ class Product(UUIDMixin, TimestampMixin, Base):
     )
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     category: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    price: Mapped[float | None] = mapped_column(Float, nullable=True)
+    currency: Mapped[str] = mapped_column(String(10), default="USD", nullable=False)
+    short_description: Mapped[str | None] = mapped_column(String(400), nullable=True)
     description: Mapped[str] = mapped_column(Text, nullable=False)
+    image_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    images: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     product_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     ingredients: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    verified_info: Mapped[str | None] = mapped_column(Text, nullable=True)
     approved_claims: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     prohibited_claims: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     target_audience: Mapped[str | None] = mapped_column(Text, nullable=True)

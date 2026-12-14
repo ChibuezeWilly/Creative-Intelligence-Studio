@@ -3,17 +3,24 @@ __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
+.ruff_cache/
 *.egg-info/
+*.tsbuildinfo
 
 # Env
 .env
 .env.local
 
 # Node / Next.js
-frontend/node_modules/
-frontend/.next/
-frontend/out/
+**/node_modules/
+**/node_modules.corrupt*/
+**/.next/
+**/out/
 npm-debug.log*
+
+# Generated or damaged artifacts
+*.partial
+*.stale
 
 # OS
 .DS_Store

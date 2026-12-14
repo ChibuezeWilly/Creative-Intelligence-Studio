@@ -5,7 +5,7 @@ def test_demo_workspace_and_crud_flow(client):
     assert "Solace Naturals" in demo["name"]
 
     products = client.get(f"/api/v1/products?workspace_id={demo['id']}").json()
-    assert len(products) == 1
+    assert len(products) >= 1
     product_id = products[0]["id"]
 
     # Create a new workspace + product + research source + opportunity + brief with compliance check

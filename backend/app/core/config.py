@@ -32,6 +32,12 @@ class Settings(BaseSettings):
     default_llm_provider: str = "groq"
     default_llm_model: str = "openai/gpt-oss-120b"
 
+    # Web Research Providers
+    exa_api_key: str = ""
+    tavily_api_key: str = ""
+    google_api_key: str = ""
+    google_cse_id: str = ""
+
     langfuse_enabled: bool = False
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""

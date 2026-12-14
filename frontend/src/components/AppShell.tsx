@@ -9,6 +9,7 @@ import {
   FlaskConical,
   LayoutDashboard,
   Package,
+  PackagePlus,
   Settings,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
@@ -20,6 +21,7 @@ import { Badge } from "./Badge";
 const NAV_ITEMS = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/products", label: "Products", icon: Package },
+  { href: "/products/new", label: "Add Product", icon: PackagePlus },
   { href: "/research", label: "Research", icon: BookOpen },
   { href: "/opportunities", label: "Creative Opportunities", icon: Compass },
   { href: "/studio", label: "Creative Studio", icon: FlaskConical },
@@ -53,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#faf9f6] text-[#141619] lg:flex">
-      <aside className="w-full shrink-0 border-b border-[#e5e2dc] bg-white lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r">
+      <aside className="w-full shrink-0 border-b border-[#e5e2dc] bg-white lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:self-start lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between border-b border-[#e5e2dc] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1b4332]">nuvid.ai</p>
@@ -73,10 +75,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <nav className="flex flex-wrap gap-1 p-3 lg:flex-col">
+        <nav className="flex flex-col gap-1 p-3">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href;
+            const active =
+              pathname === item.href ||
+              (item.href === "/products" && pathname.startsWith("/products/") && pathname !== "/products/new");
             return (
               <Link
                 key={item.href}
@@ -107,7 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <main className="flex-1 px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
+      <main className="min-w-0 flex-1 px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>

@@ -18,6 +18,8 @@ def seed_demo_workspace(db: Session) -> Workspace:
     """Create a clearly marked demo workspace and supplement product if none exist."""
     existing = db.query(Workspace).filter(Workspace.slug == "solace-naturals-demo").one_or_none()
     if existing is not None:
+        _backfill_demo_products(db, existing)
+        _ensure_research_test_product(db, existing)
         return existing
 
     workspace = Workspace(
@@ -37,16 +39,28 @@ def seed_demo_workspace(db: Session) -> Workspace:
         workspace_id=workspace.id,
         name="Magnesium Glycinate + L-Theanine Night Complex",
         category="Sleep & Calm Supplement",
+        price=38.00,
+        currency="USD",
+        short_description="Gentle chelated magnesium + L-theanine for calm, grogginess-free evenings.",
         description=(
             "Chelated magnesium glycinate paired with Suntheanine L-theanine in a gentle evening "
             "capsule formulated for adults who struggle to wind down without morning grogginess."
         ),
+        image_url="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=80",
+        images=[
+            "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1550572017-edd951aa8f72?auto=format&fit=crop&w=900&q=80",
+        ],
         product_url="https://example.com/products/night-complex-demo",
         ingredients=[
             "Magnesium Bisglycinate Chelate (200 mg elemental)",
             "L-Theanine (200 mg)",
             "Chamomile Flower Extract (100 mg)",
         ],
+        verified_info=(
+            "Third-party tested for heavy metals and potency; vegan capsules; 60-count (30-day supply); "
+            "manufactured in an NSF-certified cGMP facility."
+        ),
         approved_claims=[
             "Supports restful evening relaxation without next-day grogginess",
             "Gentle chelated magnesium form designed for comfortable digestion",
@@ -64,6 +78,7 @@ def seed_demo_workspace(db: Session) -> Workspace:
     )
     db.add(product)
     db.flush()
+    _ensure_research_test_product(db, workspace)
 
     source_reviews = ResearchSource(
         workspace_id=workspace.id,
@@ -262,3 +277,76 @@ def seed_demo_workspace(db: Session) -> Workspace:
     db.commit()
     db.refresh(workspace)
     return workspace
+
+
+def _backfill_demo_products(db: Session, workspace: Workspace) -> None:
+    """Ensure existing demo products have catalog price, images, and verified info populated."""
+    night = (
+        db.query(Product)
+        .filter(
+            Product.workspace_id == workspace.id,
+            Product.name == "Magnesium Glycinate + L-Theanine Night Complex",
+        )
+        .one_or_none()
+    )
+    if night is not None and night.price is None:
+        night.price = 38.00
+        night.currency = "USD"
+        night.short_description = "Gentle chelated magnesium + L-theanine for calm, grogginess-free evenings."
+        night.image_url = "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=80"
+        night.images = [
+            "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1550572017-edd951aa8f72?auto=format&fit=crop&w=900&q=80",
+        ]
+        night.verified_info = (
+            "Third-party tested for heavy metals and potency; vegan capsules; 60-count (30-day supply); "
+            "manufactured in an NSF-certified cGMP facility."
+        )
+        db.commit()
+
+
+def _ensure_research_test_product(db: Session, workspace: Workspace) -> None:
+    """Keep a second demo product available for testing product-specific research."""
+    name = "Melatonin Sleep Gummies (Research Test)"
+    existing = (
+        db.query(Product)
+        .filter(Product.workspace_id == workspace.id, Product.name == name)
+        .one_or_none()
+    )
+    if existing is None:
+        db.add(
+            Product(
+                workspace_id=workspace.id,
+                name=name,
+                category="Sleep Supplement",
+                price=24.00,
+                currency="USD",
+                short_description="3 mg melatonin + lemon balm gummies for bedtime routine testing.",
+                description=(
+                    "Demo product profile for testing product-specific market and audience research. "
+                    "Use this sample to add customer reviews, competitor ads, and creative references."
+                ),
+                image_url="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80",
+                images=[
+                    "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80",
+                ],
+                product_url="https://example.com/products/melatonin-gummies-research-test",
+                ingredients=["Melatonin (3 mg)", "Lemon Balm Extract"],
+                verified_info="60 pectin-based gummies; natural berry flavor; third-party potency verified.",
+                approved_claims=["Supports a consistent bedtime routine"],
+                prohibited_claims=["insomnia treatment claims", "anxiety treatment claims"],
+                target_audience="Adults comparing sleep and bedtime routine products.",
+                brand_voice="Clear, calm, and evidence-minded.",
+                positioning="Sample profile for testing the research workflow.",
+                is_demo=True,
+            )
+        )
+        db.commit()
+    else:
+        existing.price = existing.price or 24.00
+        existing.currency = existing.currency or "USD"
+        existing.short_description = existing.short_description or "3 mg melatonin + lemon balm gummies for bedtime routine testing."
+        existing.image_url = "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80"
+        existing.images = [existing.image_url]
+        existing.verified_info = existing.verified_info or "60 pectin-based gummies; natural berry flavor; third-party potency verified."
+        db.commit()

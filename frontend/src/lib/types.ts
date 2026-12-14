@@ -25,9 +25,15 @@ export interface Product {
   workspace_id: string;
   name: string;
   category?: string | null;
+  price?: number | null;
+  currency: string;
+  short_description?: string | null;
   description: string;
+  image_url?: string | null;
+  images: string[];
   product_url?: string | null;
   ingredients: string[];
+  verified_info?: string | null;
   approved_claims: string[];
   prohibited_claims: string[];
   target_audience?: string | null;
@@ -67,6 +73,15 @@ export interface ResearchInsight {
   updated_at: string;
 }
 
+export interface ResearchRunResult {
+  query: string;
+  sources_created: number;
+  insights_created: number;
+  provider_status: Record<string, string>;
+  sources: ResearchSource[];
+  insights: ResearchInsight[];
+}
+
 export interface CreativeOpportunity {
   id: string;
   workspace_id: string;
@@ -104,6 +119,42 @@ export interface CreativeBrief {
   status: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface CreativeVariation {
+  id: string;
+  workspace_id: string;
+  brief_id: string;
+  label: string;
+  hook: string;
+  script: string;
+  on_screen_text: string[];
+  cta?: string | null;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreativeFormatComparison {
+  creative_format: string;
+  records: number;
+  total_spend: number;
+  total_impressions: number;
+  total_clicks: number;
+  total_conversions: number;
+  ctr: number;
+  avg_roas?: number | null;
+  avg_hook_rate?: number | null;
+  avg_hold_rate?: number | null;
+}
+
+export interface CreativePerformanceSummary {
+  total_spend: number;
+  total_conversions: number;
+  overall_roas?: number | null;
+  by_format: CreativeFormatComparison[];
+  top_format?: string | null;
+  learnings: string[];
 }
 
 export interface CreativePerformance {
